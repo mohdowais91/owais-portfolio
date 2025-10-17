@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohd Owais Siddiqui - The Empyrean Experience</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --glow-color: rgba(52, 211, 153, 0.7);
+            --accent-color: #a7f3d0; /* Emerald-200 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #e5e7eb;
+            overflow-x: hidden;
+            cursor: none;
+        }
+        
+        /* Custom Cursor for Desktop */
+        @media (min-width: 1024px) {
+            .cursor-dot, .cursor-outline {
+                pointer-events: none; position: fixed; top: 50%; left: 50%;
+                transform: translate(-50%, -50%); border-radius: 50%; z-index: 9999;
+                transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.3s ease;
+            }
+            .cursor-dot { width: 8px; height: 8px; background-color: var(--accent-color); }
+            .cursor-outline { width: 40px; height: 40px; background-color: rgba(52, 211, 153, 0.2); }
+            body:has(a:hover, button:hover) .cursor-outline {
+                transform: translate(-50%, -50%) scale(1.5);
+                background-color: rgba(52, 211, 153, 0.3);
+            }
+        }
+        
+        /* Hide custom cursor on mobile */
+         @media (max-width: 1023px) {
+            .cursor-dot, .cursor-outline { display: none; }
+            body { cursor: auto; }
+        }
+
+        /* Holographic Card Effect */
+        .glass-card {
+            background: rgba(10, 10, 20, 0.4);
+            backdrop-filter: blur(25px) saturate(150%);
+            -webkit-backdrop-filter: blur(25px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 50%);
+            opacity: 0; transition: opacity 0.5s; pointer-events: none;
+        }
+        .glass-card:hover::before { opacity: 1; }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+        
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        html { scroll-behavior: smooth; }
+
+        /* Content Animation */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1s cubic-bezier(0.165, 0.84, 0.44, 1), transform 1s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .fade-in-section.is-visible { opacity: 1; transform: translateY(0); }
+        
+        /* Hero Text Animation */
+        #hero-title { perspective: 1000px; }
+        .hero-letter { display: inline-block; opacity: 0; transform: translateY(60px) rotateX(-90deg); }
+
+        /* Loading Text Animation */
+        #loading-text {
+            overflow: hidden;
+            border-right: .15em solid var(--accent-color);
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--accent-color); } }
+
+    </style>
+</head>
+<body class="antialiased">
+    
+    <div class="cursor-outline"></div>
+    <div class="cursor-dot"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="loading-overlay" class="fixed inset-0 bg-black flex flex-col justify-center items-center z-[10000] transition-opacity duration-1000">
+        <div class="w-16 h-16 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mb-6"></div>
+        <div class="text-lg font-medium text-gray-300">
+            <p id="loading-text">FORGING_MULTIVERSE...</p>
+        </div>
+    </div>
+
+    <div class="relative z-10">
+        <header class="fixed top-0 left-0 right-0 z-40">
+            <nav class="container mx-auto px-4 md:px-6 py-4 flex justify-between items-center glass-card mt-4 rounded-xl">
+                <a href="#" class="text-2xl font-bold text-white tracking-wider hover:text-emerald-300 transition-colors">MOS.</a>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#home" class="text-gray-300 hover:text-emerald-300 transition duration-300">Home</a>
+                    <a href="#about" class="text-gray-300 hover:text-emerald-300 transition duration-300">About</a>
+                    <a href="#current-research" class="text-gray-300 hover:text-emerald-300 transition duration-300">Research</a>
+                    <a href="#skills" class="text-gray-300 hover:text-emerald-300 transition duration-300">Arsenal</a>
+                    <a href="#cybersecurity" class="text-gray-300 hover:text-emerald-300 transition duration-300">Cybersecurity</a>
+                    <a href="#key-projects" class="text-gray-300 hover:text-emerald-300 transition duration-300">Projects</a>
+                    <a href="#experience" class="text-gray-300 hover:text-emerald-300 transition duration-300">Experience</a>
+                    <a href="#education" class="text-gray-300 hover:text-emerald-300 transition duration-300">Education</a>
+                    <a href="#contact" class="text-gray-300 hover:text-emerald-300 transition duration-300">Contact</a>
+                </div>
+                 <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-white focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </nav>
+        </header>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden fixed inset-0 bg-black/95 z-50 backdrop-blur-sm">
+            <div class="flex flex-col items-center justify-center h-full space-y-8">
+                <a href="#home" class="text-2xl text-gray-300 hover:text-emerald-300 mobile-link">Home</a>
+                <a href="#about" class="text-2xl text-gray-300 hover:text-emerald-300 mobile-link">About</a>
+                <a href="#current-research" class="text-2xl text-gray-300 hover:text-emerald-300 mobile-link">Research</a>
+                <a href="#skills" class="text-2xl text-gray-300 hover:text-emerald-300 mobile-link">Arsenal</a>
+                <a href="#cybersecurity" class="text-2xl text-gray-300 hover:text-emerald-300 mobile-link">Cybersecurity</a>
+                <a href="#key-projects" class="text-2xl text-gray-300 hover:text-emerald-300 mobile-link">Projects</a>
+                <a href="#experience" class="text-2xl text-gray-300 hover:text-emerald-300 mobile-link">Experience</a>
+                <a href="#education" class="text-2xl text-gray-300 hover:text-emerald-300 mobile-link">Education</a>
+                <a href="#contact" class="text-2xl text-gray-300 hover:text-emerald-300 mobile-link">Contact</a>
+            </div>
+        </div>
+        
+        <main class="container mx-auto px-4 md:px-6">
+            
+            <section id="home" class="min-h-screen flex flex-col justify-center items-center text-center">
+                <div class="max-w-5xl">
+                    <h1 id="hero-title" class="text-4xl sm:text-5xl md:text-7xl font-extrabold text-white leading-tight mb-4"></h1>
+                    <p class="text-lg md:text-2xl text-gray-300 mb-8 opacity-0" id="hero-subtitle">
+                        Securing Reality | Engineering the Future
+                    </p>
+                    <a href="#about" id="hero-button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-8 md:py-4 md:px-12 rounded-full transition-all duration-300 transform hover:scale-110 shadow-lg shadow-emerald-500/40 opacity-0">
+                        Begin Exploration
+                    </a>
+                </div>
+            </section>
+
+            <section id="about" class="min-h-screen flex items-center fade-in-section">
+                <div class="glass-card p-6 md:p-12 rounded-2xl w-full">
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mb-4">Professional Profile</h2>
+                    <div class="w-28 h-1.5 bg-emerald-500 rounded-full mb-8"></div>
+                    <div class="space-y-6 text-lg md:text-xl text-gray-200 leading-relaxed">
+                        <p>A visionary technologist dedicated to architecting a secure and intelligent tomorrow. My work is driven by a singular philosophy: <strong>to solve tomorrow's problems, today.</strong></p>
+                        <p>As a <strong>Creator, Protector, and Innovator,</strong> I specialize in two of the most critical fields of our time. My mission is twofold:</p>
+                        <ul class="list-disc list-inside pl-4 space-y-2 text-emerald-300">
+                            <li><span class="text-gray-200"><strong class="text-white">Securing Reality:</strong> I develop code that protects, building digital fortresses to safeguard our present.</span></li>
+                            <li><span class="text-gray-200"><strong class="text-white">Engineering the Future:</strong> I build AI that cures, creating intelligent systems to heal and enhance our future.</span></li>
+                        </ul>
+                        <p>I believe in turning ambitious ideas into tangible impact. My approach is to build the seemingly impossible, one line of code at a time, moving from concept to creation.</p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-gray-700/50 text-base md:text-lg text-gray-300 space-y-4">
+                        <p>Fun Fact: I can explain AI to a 5-year-old and impress a data scientist at the same time.</p>
+                        <p>⚡ Currently learning to make machines dream (a.k.a. AI Prompting).</p>
+                        <p>📚 My favorite algorithm: ‘Consistency > Motivation.’</p>
+                    </div>
+                </div>
+            </section>
+
+             <section id="current-research" class="min-h-screen flex items-center fade-in-section">
+                <div class="glass-card p-6 md:p-12 rounded-2xl w-full">
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mb-4">Current Research & Development</h2>
+                    <div class="w-28 h-1.5 bg-emerald-500 rounded-full mb-8"></div>
+                    <h3 class="text-2xl md:text-3xl font-bold text-emerald-300 mb-3">Project: Prognosis Prime</h3>
+                    <p class="text-lg md:text-xl text-gray-200 leading-relaxed">
+                        I am currently leading the development of "Prognosis Prime," a revolutionary AI framework designed to redefine the future of diagnostic medicine. The project's mission is to create a multi-modal deep learning model capable of analyzing vast, anonymized datasets—spanning Electronic Health Records (EHRs), genomic sequences, and diagnostic imagery (MRIs, CT Scans). The core objective is to proactively identify subtle, early-stage indicators of complex diseases such as various cancers, neurodegenerative disorders, and cardiac anomalies, often years before they would be detectable by traditional methods. This project is currently in the advanced research and model architecture phase. The ultimate vision is to build a globally scalable intelligence system that could democratize proactive healthcare, potentially impacting millions of lives by shifting the medical paradigm from reaction to prediction.
+                    </p>
+                </div>
+            </section>
+
+            <section id="skills" class="min-h-screen flex flex-col justify-center fade-in-section">
+                 <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mb-2">My Digital Arsenal</h2>
+                    <p class="text-lg md:text-xl text-gray-400">The tools and technologies I wield.</p>
+                 </div>
+                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+                    <!-- Skills will be dynamically populated here -->
+                 </div>
+            </section>
+            
+            <section id="cybersecurity" class="min-h-screen flex items-center fade-in-section">
+                <div class="glass-card p-6 md:p-12 rounded-2xl w-full">
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mb-4">Ethical Hacking & Cybersecurity</h2>
+                    <div class="w-28 h-1.5 bg-emerald-500 rounded-full mb-8"></div>
+                    <div class="grid md:grid-cols-2 gap-x-12 gap-y-8 text-base md:text-lg">
+                        <div>
+                            <h3 class="text-xl md:text-2xl font-bold text-emerald-300 mb-3">Areas of Expertise</h3>
+                            <ul class="list-disc list-inside text-gray-200 space-y-2">
+                                <li>Web Application Penetration Testing</li>
+                                <li>Network Security Assessment</li>
+                                <li>Vulnerability Analysis</li>
+                                <li>Ethical Hacking Methodologies</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-xl md:text-2xl font-bold text-emerald-300 mb-3">Operating Systems</h3>
+                            <ul class="list-disc list-inside text-gray-200 space-y-2">
+                                <li>Kali Linux, Parrot OS</li>
+                                <li>Ubuntu, Windows</li>
+                            </ul>
+                        </div>
+                        <div class="md:col-span-2">
+                            <h3 class="text-xl md:text-2xl font-bold text-emerald-300 mb-3">Security Tools</h3>
+                             <ul class="list-disc list-inside text-gray-200 space-y-2">
+                                <li><strong class="text-white">Network Analysis:</strong> Nmap, Wireshark, tcpdump</li>
+                                <li><strong class="text-white">Web Application:</strong> Burp Suite, OWASP ZAP, Nikto</li>
+                                <li><strong class="text-white">Exploitation:</strong> Metasploit Framework</li>
+                                <li><strong class="text-white">Password Cracking:</strong> John the Ripper, Hashcat</li>
+                            </ul>
+                        </div>
+                        <div class="md:col-span-2">
+                            <h3 class="text-xl md:text-2xl font-bold text-emerald-300 mb-3">Programming & Scripting</h3>
+                            <ul class="list-disc list-inside text-gray-200 space-y-2">
+                                <li>Python (for automation and scripting)</li>
+                                <li>Bash Scripting</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="key-projects" class="min-h-screen flex flex-col justify-center fade-in-section">
+                <div class="text-center mb-12 md:mb-16">
+                   <h2 class="text-3xl md:text-5xl font-bold text-white mb-2">Key Projects</h2>
+                   <p class="text-lg md:text-xl text-gray-400">Showcase of applied skills and research.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
+                    <!-- Projects will be dynamically populated here -->
+                </div>
+           </section>
+
+            <section id="experience" class="min-h-screen flex flex-col justify-center fade-in-section">
+                 <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mb-2">Professional Experience</h2>
+                    <p class="text-lg md:text-xl text-gray-400">A timeline of my key roles and contributions.</p>
+                 </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10" style="perspective: 1200px;">
+                    <!-- Experience cards will be dynamically populated -->
+                </div>
+            </section>
+            
+            <section id="education" class="min-h-screen flex flex-col justify-center fade-in-section">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mb-2">Education & Certifications</h2>
+                    <p class="text-lg md:text-xl text-gray-400">My academic background and qualifications.</p>
+                 </div>
+                 <div class="max-w-4xl mx-auto w-full space-y-8">
+                     <div class="glass-card rounded-2xl p-6 md:p-8">
+                        <h3 class="text-2xl md:text-3xl font-bold text-white">Bachelor of Commerce (B.Com)</h3>
+                        <p class="text-emerald-300 text-base md:text-lg">Veer Bahadur Singh Purvanchal University, Jaunpur</p>
+                        <p class="text-gray-400">2022-2025</p>
+                     </div>
+                     <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 text-center">
+                        <!-- Certifications will be dynamically populated -->
+                     </div>
+                 </div>
+            </section>
+
+            <section id="contact" class="min-h-screen flex items-center justify-center text-center fade-in-section">
+                <div class="max-w-3xl mx-auto">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">Enter My Orbit</h2>
+                    <p class="text-lg md:text-xl text-gray-400 mb-8">
+                        Have a universe to build or a cosmic idea to share? Let's connect across the void and create something extraordinary.
+                    </p>
+                    <p class="text-lg md:text-xl text-emerald-300 mb-8 font-semibold">
+                        “Open for collaborations, AI discussions, and opportunities to innovate.”
+                    </p>
+                    <a href="mailto:owaisofficial27@gmail.com" class="inline-block bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-8 md:py-4 md:px-12 rounded-full transition-all duration-300 transform hover:scale-110 shadow-lg shadow-emerald-500/40">
+                        Initiate Contact
+                    </a>
+                    <p class="mt-8 text-base md:text-lg text-gray-400">
+                        or directly at <a href="mailto:owaisofficial27@gmail.com" class="text-emerald-300 hover:underline">owaisofficial27@gmail.com</a>
+                    </p>
+                    <div class="flex justify-center space-x-6 mt-6">
+                        <a href="#" class="text-gray-400 hover:text-emerald-300 transition-colors">
+                             <svg class="w-8 h-8 md:w-10 md:h-10" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.293 2.865 7.92 6.782 9.25.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.03-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.398.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.338 4.695-4.566 4.943.359.308.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.577.688.482A10.003 10.003 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd" /></svg>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-emerald-300 transition-colors">
+                            <svg class="w-8 h-8 md:w-10 md:h-10" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.25 6.5 1.75 1.75 0 016.5 8.25zM19 19h-3v-4.74c0-1.42-.6-2.08-1.4-2.08-1.12 0-1.6.82-1.6 2.08V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.1 1.16 3.1 3.9v5.2z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="py-12 text-center text-gray-500">
+            <p>&copy; 2025 Mohd Owais Siddiqui. Forged in the heart of a dying star.</p>
+        </footer>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script type="importmap">
+        { "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        } }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+        let scene, camera, renderer, composer, blackHole, galaxy, ambientLight, cursorTrail, nebula;
+        let starfield1, starfield2, starfield3;
+        let mouse = new THREE.Vector2();
+        let targetMouse = new THREE.Vector2();
+        let raycaster = new THREE.Raycaster();
+        const particleBursts = [];
+        gsap.registerPlugin(ScrollTrigger);
+
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 15; // Move camera closer
+
+            const canvas = document.getElementById('bg-canvas');
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            composer = new EffectComposer(renderer);
+            composer.addPass(new RenderPass(scene, camera));
+            const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.7, 0.5, 0.8);
+            composer.addPass(bloomPass);
+
+            const lensingShader = {
+                uniforms: {
+                    tDiffuse: { value: null }, strength: { value: 0.2 }, center: { value: new THREE.Vector2(0.5, 0.5) }
+                },
+                vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+                fragmentShader: `
+                    uniform sampler2D tDiffuse; uniform float strength; uniform vec2 center; varying vec2 vUv;
+                    void main() {
+                        vec2 dist = vUv - center; float len = length(dist);
+                        vec2 displacedUv = vUv + normalize(dist) * strength * pow(1.0 - smoothstep(0.0, 0.5, len), 2.0);
+                        gl_FragColor = texture2D(tDiffuse, displacedUv);
+                    }`
+            };
+            composer.addPass(new ShaderPass(lensingShader));
+
+            ambientLight = new THREE.AmbientLight(0x404040, 3);
+            scene.add(ambientLight);
+
+            const blackHoleGeometry = new THREE.SphereGeometry(8.0, 64, 64);
+            const blackHoleMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            blackHole = new THREE.Mesh(blackHoleGeometry, blackHoleMaterial);
+            blackHole.position.set(0, 0, -15); // Position it closer and centered
+            scene.add(blackHole);
+
+            const diskGeometry = new THREE.RingGeometry(8.2, 16.0, 128);
+            const diskMaterial = new THREE.ShaderMaterial({
+                side: THREE.DoubleSide, transparent: true,
+                uniforms: { uTime: { value: 0 } },
+                vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+                fragmentShader: `
+                    uniform float uTime; 
+                    varying vec2 vUv;
+                    
+                    void main() {
+                        float angle = atan(vUv.y - 0.5, vUv.x - 0.5); 
+                        float radius = length(vUv - 0.5);
+                        
+                        float chaos = 0.15 * sin(radius * 30.0 + uTime * 2.5) * cos(angle * 6.0);
+                        float radial_waves = 0.5 + 0.5 * sin(radius * 40.0 - uTime * 5.0);
+                        float colorVal = 0.5 + 0.5 * sin(angle * 30.0 - uTime * 6.0 + radius * 15.0 + chaos);
+                        vec3 color = mix(vec3(0.8, 1.0, 0.9), vec3(0.1, 0.8, 0.4), radius * 2.0);
+                        vec3 baseColor = color * colorVal * radial_waves;
+
+                        float numStreaks = 40.0;
+                        float streakAngle = angle + (1.0 / (radius * 20.0 + 1.0)) * uTime * 2.5; 
+                        float streaks = (sin(streakAngle * numStreaks) * 0.5 + 0.5);
+                        streaks = pow(streaks, 12.0);
+                        streaks *= smoothstep(0.1, 0.5, 1.0 - radius * 2.0);
+
+                        vec3 finalColor = baseColor + vec3(1.0, 1.0, 1.0) * streaks * 0.8;
+
+                        gl_FragColor = vec4(finalColor, smoothstep(0.5, 0.05, radius));
+                    }`
+            });
+            const disk = new THREE.Mesh(diskGeometry, diskMaterial);
+            disk.rotation.x = Math.PI * 0.6;
+            blackHole.add(disk);
+
+            createStarfields();
+            createNebula();
+
+            const parameters = { count: 200000, size: 0.018, radius: 40, branches: 6, spin: 1.2, randomness: 0.8, randomnessPower: 3.0 };
+            const positions = new Float32Array(parameters.count * 3);
+            const colors = new Float32Array(parameters.count * 3);
+            const colorInside = new THREE.Color('#a7f3d0');
+            const colorOutside = new THREE.Color('#059669');
+
+            for(let i = 0; i < parameters.count; i++) {
+                const i3 = i * 3; 
+                const radius = Math.random() * parameters.radius; 
+                const spinAngle = radius * parameters.spin; 
+                const branchAngle = (i % parameters.branches) / parameters.branches * Math.PI * 2;
+                const randomX = Math.pow(Math.random(), parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * parameters.randomness * radius;
+                const randomY = Math.pow(Math.random(), parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * parameters.randomness * radius;
+                const randomZ = Math.pow(Math.random(), parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * parameters.randomness * radius;
+                positions[i3] = Math.cos(branchAngle + spinAngle) * radius + randomX;
+                positions[i3 + 1] = randomY * 0.4;
+                positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + randomZ;
+                const mixedColor = colorInside.clone(); mixedColor.lerp(colorOutside, radius / parameters.radius);
+                colors[i3] = mixedColor.r; colors[i3 + 1] = mixedColor.g; colors[i3 + 2] = mixedColor.b;
+            }
+            const galaxyGeometry = new THREE.BufferGeometry();
+            galaxyGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            galaxyGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            const galaxyMaterial = new THREE.PointsMaterial({ size: parameters.size, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true });
+            galaxy = new THREE.Points(galaxyGeometry, galaxyMaterial);
+            scene.add(galaxy);
+
+            const trailGeometry = new THREE.BufferGeometry();
+            const trailPositions = new Float32Array(50 * 3);
+            trailGeometry.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+            const trailMaterial = new THREE.PointsMaterial({ color: 0xa7f3d0, size: 0.2, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.5 });
+            cursorTrail = new THREE.Points(trailGeometry, trailMaterial);
+            scene.add(cursorTrail);
+
+            window.addEventListener('resize', onWindowResize, false);
+            window.addEventListener('mousemove', onMouseMove, false);
+            window.addEventListener('mousedown', onMouseDown, false);
+            
+            animate();
+            setupMobileMenu();
+            setupHeroAnimation();
+            setupIntersectionObserver();
+            setupProjectCardTilt();
+            setupScrollAnimation();
+            populateContent();
+            
+            setTimeout(() => {
+                const loadingOverlay = document.getElementById('loading-overlay');
+                loadingOverlay.style.opacity = '0';
+                setTimeout(() => loadingOverlay.style.display = 'none', 1000);
+            }, 4000);
+        }
+        
+         function createStarfields() {
+             function createStarfield(count, size, radius) {
+                const geometry = new THREE.BufferGeometry();
+                const positions = new Float32Array(count * 3);
+                for (let i = 0; i < count * 3; i++) {
+                    positions[i] = (Math.random() - 0.5) * radius;
+                }
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                const material = new THREE.PointsMaterial({ size, sizeAttenuation: false, color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false });
+                return new THREE.Points(geometry, material);
+            }
+            starfield1 = createStarfield(5000, 0.2, 200);
+            starfield2 = createStarfield(10000, 0.15, 400);
+            starfield3 = createStarfield(40000, 0.1, 800);
+            scene.add(starfield1, starfield2, starfield3);
+        }
+
+        function createNebula() {
+            const nebulaGeometry = new THREE.PlaneGeometry(300, 300);
+            const nebulaMaterial = new THREE.ShaderMaterial({
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uColor1: { value: new THREE.Color('#059669') },
+                    uColor2: { value: new THREE.Color('#6ee7b7') },
+                },
+                vertexShader: `
+                    varying vec2 vUv;
+                    void main() {
+                        vUv = uv;
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    uniform float uTime;
+                    uniform vec3 uColor1;
+                    uniform vec3 uColor2;
+                    varying vec2 vUv;
+                    
+                    float noise(vec2 p) {
+                        return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+                    }
+
+                    float fbm(vec2 p) {
+                        float value = 0.0;
+                        float amplitude = 0.5;
+                        for (int i = 0; i < 4; i++) {
+                            value += amplitude * noise(p);
+                            p *= 2.0;
+                            amplitude *= 0.5;
+                        }
+                        return value;
+                    }
+
+                    void main() {
+                        vec2 p = vUv * 4.0;
+                        p.x += uTime * 0.02;
+                        float noiseValue = fbm(p);
+                        vec3 color = mix(uColor1, uColor2, noiseValue);
+                        float intensity = pow(length(vUv - 0.5) * 1.5, 2.0);
+                        gl_FragColor = vec4(color, noiseValue * (1.0 - intensity) * 0.3);
+                    }
+                `
+            });
+            nebula = new THREE.Mesh(nebulaGeometry, nebulaMaterial);
+            nebula.position.z = -150;
+            scene.add(nebula);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function onMouseMove(event) {
+            targetMouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            targetMouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        }
+        
+        function onMouseDown(event) {
+            const clickMouse = new THREE.Vector2((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+            raycaster.setFromCamera(clickMouse, camera);
+            const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+            const intersectPoint = new THREE.Vector3();
+            if (raycaster.ray.intersectPlane(plane, intersectPoint)) {
+                createParticleBurst(intersectPoint);
+            }
+        }
+
+        function createParticleBurst(position) {
+            const count = 100;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            const velocities = [];
+            for (let i = 0; i < count; i++) {
+                positions.set([0, 0, 0], i * 3);
+                velocities.push(new THREE.Vector3((Math.random() - 0.5), (Math.random() - 0.5), (Math.random() - 0.5)).normalize().multiplyScalar(Math.random() * 0.8 + 0.2));
+            }
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const material = new THREE.PointsMaterial({ size: 0.3, color: '#a7f3d0', blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
+            const burst = new THREE.Points(geometry, material);
+            burst.position.copy(position);
+            scene.add(burst);
+            particleBursts.push({ points: burst, velocities: velocities, startTime: clock.getElapsedTime() });
+        }
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+            const delta = clock.getDelta();
+            
+            mouse.x += (targetMouse.x - mouse.x) * 0.05;
+            mouse.y += (targetMouse.y - mouse.y) * 0.05;
+            
+            if (nebula) { nebula.material.uniforms.uTime.value = elapsedTime; }
+            blackHole.children[0].material.uniforms.uTime.value = elapsedTime;
+            galaxy.rotation.y = elapsedTime * 0.02;
+
+            starfield1.rotation.y = elapsedTime * 0.01;
+            starfield2.rotation.y = elapsedTime * 0.005;
+            starfield3.rotation.y = elapsedTime * 0.002;
+
+            for (let i = particleBursts.length - 1; i >= 0; i--) {
+                const burst = particleBursts[i];
+                const burstElapsedTime = elapsedTime - burst.startTime;
+                const duration = 1.5;
+                if (burstElapsedTime > duration) {
+                    scene.remove(burst.points);
+                    burst.points.geometry.dispose();
+                    burst.points.material.dispose();
+                    particleBursts.splice(i, 1);
+                    continue;
+                }
+                const positions = burst.points.geometry.attributes.position.array;
+                for (let j = 0; j < burst.velocities.length; j++) {
+                    positions[j * 3] += burst.velocities[j].x * delta * 8;
+                    positions[j * 3 + 1] += burst.velocities[j].y * delta * 8;
+                    positions[j * 3 + 2] += burst.velocities[j].z * delta * 8;
+                }
+                const life = burstElapsedTime / duration;
+                burst.points.material.opacity = 1.0 - life;
+                burst.points.material.size = 0.3 * (1.0 - life);
+                burst.points.geometry.attributes.position.needsUpdate = true;
+            }
+
+            camera.position.x += (mouse.x * 2 - camera.position.x) * 0.02;
+            camera.position.y += (-mouse.y * 2 - camera.position.y) * 0.02;
+            camera.lookAt(0,0,0);
+            
+            const screenPos = blackHole.position.clone().project(camera);
+            composer.passes[2].uniforms.center.value.set((screenPos.x + 1) / 2, (screenPos.y + 1) / 2);
+            
+            const trailPositions = cursorTrail.geometry.attributes.position.array;
+            for (let i = trailPositions.length / 3 - 1; i > 0; i--) {
+                trailPositions.set([trailPositions[(i-1)*3], trailPositions[(i-1)*3+1], trailPositions[(i-1)*3+2]], i*3);
+            }
+            raycaster.setFromCamera(mouse, camera);
+            const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -10);
+            const intersectPoint = new THREE.Vector3();
+            if (raycaster.ray.intersectPlane(plane, intersectPoint)) {
+                trailPositions[0] = intersectPoint.x;
+                trailPositions[1] = intersectPoint.y;
+                trailPositions[2] = intersectPoint.z;
+            }
+            cursorTrail.geometry.attributes.position.needsUpdate = true;
+            
+            const hue = 0.3 + (mouse.x * 0.1);
+            const lightness = 0.5 + (mouse.y * 0.1);
+            ambientLight.color.setHSL(hue, 0.7, lightness);
+
+            composer.render();
+        }
+        
+        function setupMobileMenu() {
+            const menuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+
+            menuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+        }
+        
+        function setupHeroAnimation() {
+            const heroTitle = document.getElementById("hero-title");
+            heroTitle.innerHTML = '';
+            const line1 = "MOHD OWAIS"; const line2 = "SIDDIQUI";
+            const line1Wrapper = document.createElement('div');
+            line1.split('').forEach(l => { const s = document.createElement('span'); s.className = 'hero-letter'; s.innerHTML = l === ' ' ? '&nbsp;' : l; line1Wrapper.appendChild(s); });
+            const line2Wrapper = document.createElement('div');
+            line2.split('').forEach(l => { const s = document.createElement('span'); s.className = 'hero-letter'; s.innerHTML = l === ' ' ? '&nbsp;' : l; line2Wrapper.appendChild(s); });
+            heroTitle.appendChild(line1Wrapper); heroTitle.appendChild(line2Wrapper);
+            
+            gsap.timeline({delay: 4.5})
+                .to(".hero-letter", { opacity: 1, transform: "translateY(0) rotateX(0)", stagger: 0.05, ease: "back.out(1.7)", duration: 0.8 })
+                .to("#hero-subtitle", { opacity: 1, y: 0, duration: 0.6 }, "-=0.5")
+                .to("#hero-button", { opacity: 1, y: 0, duration: 0.6 }, "-=0.4");
+        }
+        
+        function setupIntersectionObserver() {
+            const sections = document.querySelectorAll('.fade-in-section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        
+                        // Add floating animation to cards within the section
+                        const cards = entry.target.querySelectorAll('.glass-card');
+                        gsap.fromTo(cards, 
+                            { y: 50, opacity: 0 },
+                            { y: 0, opacity: 1, duration: 0.8, stagger: 0.15, ease: 'power3.out', delay: 0.2 }
+                        );
+
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            sections.forEach(section => observer.observe(section));
+        }
+
+        function setupProjectCardTilt() {
+             document.querySelectorAll('.glass-card.group, .glass-card[class*="md:grid-cols-3"] > div').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const rotateX = (rect.height / 2 - y) / (rect.height / 2) * -7;
+                    const rotateY = (x - rect.width / 2) / (rect.width / 2) * 7;
+                    gsap.to(card, { duration: 0.5, rotationX: rotateX, rotationY: rotateY, scale: 1.05, ease: "power2.out" });
+                });
+                card.addEventListener('mouseleave', () => {
+                    gsap.to(card, { duration: 1, rotationX: 0, rotationY: 0, scale: 1, ease: "elastic.out(1, 0.3)" });
+                });
+            });
+        }
+        
+        function setupScrollAnimation() {
+            gsap.timeline({
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1.5,
+                }
+            })
+            .to(camera.position, { z: 5, ease: "power1.inOut" }, 0)
+            .to(camera.rotation, { x: -Math.PI / 16, ease: "power1.inOut"}, 0)
+            .to(camera.position, { x: 5, y: -2, z: 18, ease: "power1.inOut" }, 0.1)
+            .to(camera.rotation, { y: Math.PI / 8, x: 0, ease: "power1.inOut"}, 0.1)
+            .to(camera.position, { x: 0, y: 1, z: 17, ease: "power1.inOut"}, 0.2)
+            .to(camera.rotation, { y: 0, x: 0, ease: "power1.inOut"}, 0.2)
+            .to(camera.position, { x: -3, y: 2, z: 15, ease: "power1.inOut" }, 0.3)
+            .to(camera.rotation, { y: -Math.PI / 12, ease: "power1.inOut"}, 0.3)
+            .to(camera.position, { x: 2, y: -1, z: 16, ease: "power1.inOut" }, 0.4)
+            .to(camera.rotation, { y: Math.PI / 10, ease: "power1.inOut"}, 0.4)
+            .to(camera.position, { x: -1, y: 1, z: 14, ease: "power1.inOut" }, 0.5)
+            .to(camera.rotation, { y: -Math.PI / 16, ease: "power1.inOut"}, 0.5)
+            .to(camera.position, { x: 0, y: 0, z: 12, ease: "power1.inOut" }, 0.6)
+            .to(camera.rotation, { y: 0, ease: "power1.inOut"}, 0.6)
+            .to(camera.position, { z: 15, ease: "power1.inOut" }, 0.8)
+            .to(camera.rotation, { x: 0, ease: "power1.inOut" }, 0.8)
+            .to(camera.position, { x: 2, y: 1, z: 18, ease: "power1.inOut"}, 0.9)
+            .to(camera.rotation, { y: Math.PI/12, ease: "power1.inOut"}, 0.9)
+            .to(camera.position, { x: 0, y: 0, z: 20, ease: "power1.inOut"}, 1)
+            .to(camera.rotation, { y: 0, x: 0, ease: "power1.inOut"}, 1);
+        }
+
+        // --- DYNAMIC CONTENT POPULATION ---
+        function populateContent() {
+            // Skills data
+            const skills = [
+                { name: 'HTML5', desc: 'Semantic Web', svg: '<path d="M1.001 0h21.998l-1.998 22.03-9.001 2.97-9-2.972zm8.399 15.545l-3.3-1.789.467-5.11h6.267l-.253 2.765h-3.237l.189 2.103 2.06.562.003-3.95h-5.222l-.24-2.6h8.211l.71-8h-16.14l1.523 16.789 7.477 2.455.005-.002z"/>' },
+                { name: 'CSS3 & Sass', desc: 'Responsive Design', svg: '<path d="m21.999 0-1.998 22.03-9 2.97-9.001-2.972 1.83-20.029h18.169zm-5.467 15.546.903-10.051h-9.873l.243 2.766h6.453l-.207 2.311h-6.02l.242 2.768h5.548l-.295 3.292-2.31.62-2.319-.62-.158-1.76h-2.749l.383 4.258 4.839 1.611.005-.002 4.84-1.611.959-10.551z"/>' },
+                { name: 'JavaScript', desc: 'ES6+ & Async', svg: '<path d="M0 0h24v24H0z" fill="none"/><path d="M22.2 6.2c-.3-.4-.7-.6-1.2-.6H3c-.5 0-.9.2-1.2.6-.3.4-.4.8-.2 1.3l1.8 7.3c.2.6.7 1 1.3 1h14.3c.6 0 1.1-.4 1.3-1l1.8-7.3c.2-.5.1-.9-.2-1.3zM12 12.8L4.3 8.3 12 4l7.7 4.3L12 12.8z"/>' },
+                { name: 'ReactJS', desc: 'Component UI', svg: '<circle cx="0" cy="0" r="2.05" fill="#a7f3d0"/><g stroke="#a7f3d0" stroke-width="1" fill="none"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(120)"/></g>', viewBox: '-11.5 -10.23174 23 20.46348' },
+                { name: 'Node.js & NPM', desc: 'Backend & Packages', svg: '<path d="M22.753 9.452c-.222-.387-.783-.75-1.11-.873l-6.83-2.525c-.28-.1-.58-.09-.85.02l-5.06 2.05c-.27.11-.51.3-.67.55l-4.14 6.77c-.16.26-.23.56-.2.86.03.3.16.59.38.8l6.83 6.01c.22.2.5.31.79.31s.57-.11.79-.31l9.96-8.76c.22-.2.35-.49.38-.79.03-.3-.04-.6-.2-.86zm-4.18 5.43l-3.21 2.82c-.1.08-.22.13-.35.13s-.25-.05-.35-.13l-2.09-1.84c-.1-.08-.16-.2-.16-.33s.06-.25.16-.33l3.21-2.82c.1-.08-.22-.13.35-.13s.25.05.35.13l2.09 1.84c.1.08.16.2.16.33s-.06.25-.16.33zm-.68-5.32c-.1-.08-.16-.2-.16-.33s.06-.25.16-.33l1.19-1.04c.1-.08.22-.13.35-.13s.25.05.35.13l.89.79c.1.08.16.2.16.33s-.06.25-.16.33l-1.19 1.04c-.1.08-.22.13-.35-.13s-.25-.05-.35-.13z"/>' },
+                { name: 'AWS', desc: 'Cloud Infra', svg: '<path d="M12.43 17.84c.39-.12.75-.32 1.07-.61.32-.28.58-.63.76-1.03s.28-.83.28-1.29-.09-1.01-.28-1.42-.46-.75-.82-1.03-.8-.49-1.3-.62-1.04-.2-1.6-.2-1.1.07-1.6.2-.93.34-1.3.62-.67.62-.89.98-.36.75-.41 1.15c-.06.4-.04.79.04 1.16s.25.72.48 1.03c.24.31.54.56.9.74s.76.27 1.2.27c.58 0 1.13-.1 1.62-.3zm-5.34-3.57c.02-.32.1-.62.24-.89s.34-.5.58-.68.53-.3.84-.37.64-.1 1-.1.7.03 1.01.1.6.19.84.37.43.41.58.68.23.57.24.89-.04.65-.12.91-.23.49-.41.67-.42.31-.69.4-.58.14-.9.14-.62 0-.9-.14-.5-.22-.69-.4-.32-.38-.41-.67-.14-.59-.12-.91zm10.74 3.79c-.1-.03-.21-.05-.31-.05s-.2.02-.29.05c-.1.03-.18.08-.25.15s-.13.15-.17.25-.06.2-.06.31.02.21.06.31.1.18.17.25.16.12.25.15.2.05.29.05.19-.02.29-.05.18-.08.25-.15.13-.15.17-.25.06-.2.06-.31-.02-.21-.06-.31-.1-.18-.17-.25-.15-.12-.25-.15zm-2.06-8.23c.36-.26.78-.4 1.25-.4.55 0 .98.19 1.29.58.31.39.47.9.47 1.54 0 .46-.08.9-.23 1.31s-.36.78-.63 1.1-.59.57-.96.75c-.37.18-.78.27-1.21.27-.56 0-1.04-.15-1.44-.45s-.71-.72-.92-1.24c-.21-.52-.32-1.1-.32-1.73s.13-1.19.38-1.69c.25-.5.6-.89 1.02-1.15zm.99 4.16c.15-.17.26-.38.35-.61s.13-.49.13-.78c0-.36-.06-.67-.17-.92s-.28-.45-.49-.59-.47-.21-.78-.21-.58.07-.81.21-.4.34-.52.59-.17.56-.17.92c0 .29.04.55.13.78s.2.44.35.61.33.29.54.36c.21.08.43.12.65.12s.44-.04.66-.12c.22-.07.41-.19.55-.36zM3.6 9.87c.36-.26.78-.4 1.25-.4.55 0 .98.19 1.29.58.31.39.47.9.47 1.54 0 .46-.08.9-.23 1.31s-.36.78-.63 1.1-.59.57-.96.75c-.37.18-.78.27-1.21.27-.56 0-1.04-.15-1.44-.45s-.71-.72-.92-1.24-.32-1.1-.32-1.73.13-1.19.38-1.69c.25-.5.6-.89 1.02-1.15zm.99 4.16c.15-.17.26-.38.35-.61s.13-.49.13-.78c0-.36-.06-.67-.17-.92s-.28-.45-.49-.59-.47-.21-.78-.21-.58.07-.81.21-.4.34-.52.59-.17.56-.17.92c0 .29.04.55.13.78s.2.44.35.61.33.29.54.36c.21.08.43.12.65.12s.44-.04.66-.12c.22-.07.41-.19.55-.36z"/>' },
+                { name: 'Docker', desc: 'Containers', svg: '<path d="M22.122 11.232c-1.39-2.032-3.535-4.132-3.535-4.132-1.542.877-1.663 2.94-.12 3.816.32.18.667.273.972.273.483 0 .99-.215 1.488-.615.17.33.29.69.29.98 0 .44-.12.87-.31 1.25-.43 1.25-1.383 1.22-1.383 1.22s-.13 1.1-.73 2.1c-.6 1-1.58 1.02-1.58 1.02s-1.262 1.95-3.032 2.65-3.562.2-3.562.2-1.87-.84-2.55-2.58-.29-3.59-.29-3.59.38-1.26.38-2.65-.63-2.6-.63-2.6s.45-1.07.45-2.07c0-1-.38-2.31-.38-2.31s-.7-1.63-2.48-2.22c-1.78-.6-3.48.3-3.48.3.31 1.63.14 3.49-1.23 4.54C0 12.722 0 13.922 0 13.922s.48 3.12 3.96 4.62c3.48 1.5 7.02.69 7.02.69s3.51 1.05 6.09-.33c2.58-1.38 3.84-4.2 3.84-4.2s.57-1.74 1.212-3.472zM5.5 8h2v2h-2zm3 0h2v2h-2zm-3-3h2v2h-2zm3 0h2v2h-2zm3 0h2v2h-2zm-3-3h2v2h-2zm3 0h2v2h-2z"/>' },
+                { name: 'SQL Databases', desc: 'Data Mgmt', svg: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4M4 7l8 5 8-5M12 22V12"/>', fill: 'none', stroke: 'currentColor' },
+            ];
+            const skillsContainer = document.querySelector('#skills .grid');
+            skills.forEach(skill => {
+                const viewBox = skill.viewBox || '0 0 24 24';
+                const fill = skill.fill === 'none' ? 'none' : 'currentColor';
+                const stroke = skill.stroke === 'currentColor' ? 'currentColor' : 'none';
+                skillsContainer.innerHTML += `
+                    <div class="glass-card p-4 md:p-6 flex flex-col items-center justify-center text-center rounded-2xl">
+                        <svg class="w-12 h-12 md:w-16 md:h-16 mb-4 text-emerald-400" fill="${fill}" stroke="${stroke}" viewBox="${viewBox}">${skill.svg}</svg>
+                        <h3 class="text-lg md:text-xl font-bold text-white">${skill.name}</h3>
+                        <p class="text-sm text-gray-400">${skill.desc}</p>
+                    </div>
+                `;
+            });
+            
+            // Projects data
+            const projects = [
+                { title: 'Operation Silent Dragon', subtitle: 'APT41 Adversary Emulation', desc: 'Executed a full-scope adversary emulation exercise mimicking APT41 TTPs. Developed a custom offensive toolchain in Go, including a bespoke C2 framework utilizing DNS-over-HTTPS, and deployed it against a hardened environment with a live EDR to test stealth and efficacy.', img: 'APT41+Emulation' },
+                { title: 'Project GhostRunner', subtitle: 'EDR Evasion & In-Memory Execution', desc: 'Focused on bypassing modern EDR solutions. A custom C++ payload loader was developed using advanced evasion techniques like direct syscalls, API unhooking, and process hollowing to execute shellcode in memory on a patched Windows 11 machine without triggering alerts.', img: 'EDR+Evasion' },
+                { title: 'Project KrakenFall', subtitle: 'Kubernetes Cluster Takeover', desc: 'Performed a security assessment on a misconfigured Kubernetes cluster. The attack path began with exploiting a public-facing container, followed by a container escape, lateral movement, and ultimately compromising the etcd data store for full administrative control.', img: 'K8s+Takeover' },
+                { title: 'Project Sentinel CI', subtitle: 'Secure DevSecOps Pipeline', desc: 'Designed and implemented a fully automated, secure CI/CD pipeline using GitLab CI. Integrated SAST (SonarQube), SCA (OWASP Dependency-Check), and container scanning (Trivy) to automatically fail builds on critical vulnerability detection, embedding security into the SDLC.', img: 'DevSecOps+Pipeline' },
+                { title: 'Project Cerberus Deconstruct', subtitle: 'Ransomware Reverse Engineering', desc: 'Conducted in-depth reverse engineering of a live ransomware sample. Utilized static (IDA Pro) and dynamic analysis to unpack the malware, map its crypto functions, identify persistence, and decode its C2 protocol, culminating in a full threat intelligence report and Yara rule.', img: 'Ransomware+Analysis' }
+            ];
+            const keyProjectsContainer = document.querySelector('#key-projects .grid');
+            projects.forEach(p => {
+                 keyProjectsContainer.innerHTML += `
+                    <div class="glass-card rounded-2xl overflow-hidden group">
+                        <img src="https://placehold.co/600x400/022c22/a7f3d0?text=${p.img}" alt="${p.title}" class="w-full h-48 md:h-56 object-cover group-hover:scale-105 transition-transform duration-400">
+                        <div class="p-4 md:p-6">
+                            <h3 class="text-xl md:text-2xl font-bold text-white mb-2">${p.title}</h3>
+                            <p class="text-emerald-300 mb-4">${p.subtitle}</p>
+                            <p class="text-gray-300 text-sm leading-relaxed">${p.desc}</p>
+                        </div>
+                    </div>
+                 `;
+            });
+
+            // Experience data
+            const experiences = [
+                { title: 'Founder & Tutor', detail: 'Self-Coaching Classes | Aug 2025-Present', desc: 'Established and managed a local coaching initiative, developing curriculum and empowering students with knowledge.', img: 'Founder' },
+                { title: 'Customer Service Associate', detail: 'Amazon (Contract) | May 2025-Jul 2025', desc: 'Provided high-quality customer support in a fast-paced environment, resolving inquiries and ensuring customer satisfaction.', img: 'Amazon' },
+                { title: 'Seller Support Associate', detail: 'Meesho (Contract) | Feb 2025-Apr 2025', desc: 'Assisted sellers on the Meesho platform, addressing operational challenges and facilitating a smooth selling experience.', img: 'Meesho' },
+                { title: 'E-commerce Operations Intern', detail: 'Flipkart, Meesho, & Amazon | Dec 2024-Jan 2025', desc: "Gained hands-on experience in core e-commerce operations through a rotational internship at India's top platforms.", img: 'Internship' },
+                { title: 'Educator', detail: 'J.K.B Public School | Jun 2024-Nov 2024', desc: 'Fostered a positive learning environment and delivered engaging lessons to students.', img: 'Educator' },
+                { title: 'Educator', detail: 'SSP Public School | Jul 2023-May 2024', desc: 'Contributed to student development and academic growth through dedicated teaching.', img: 'Educator' }
+            ];
+            const experienceContainer = document.querySelector('#experience .grid');
+            experiences.forEach(exp => {
+                experienceContainer.innerHTML += `
+                    <div class="glass-card rounded-2xl overflow-hidden group">
+                        <img src="https://placehold.co/600x400/022c22/a7f3d0?text=${exp.img}" alt="${exp.title}" class="w-full h-48 md:h-56 object-cover group-hover:scale-105 transition-transform duration-400">
+                        <div class="p-4 md:p-6">
+                            <h3 class="text-xl md:text-2xl font-bold text-white mb-2">${exp.title}</h3>
+                            <p class="text-gray-400 mb-1">${exp.detail}</p>
+                            <p class="text-gray-300 mb-4">${exp.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Certifications data
+            const certifications = [
+                { name: 'Google AI Ads Certified', field: 'Performance Marketing' }, { name: 'Google Ads Search', field: 'Certification' },
+                { name: 'Google Ads Display', field: 'Certification' }, { name: 'Google Ads Video', field: 'Certification' },
+                { name: 'Shopping Ads', field: 'Certification' }, { name: 'Google Ads Measurement', field: 'Certification' },
+                { name: 'Google Analytics (GA4)', field: 'Certification' }, { name: 'AZ-900: Azure Fundamentals', field: 'Microsoft Certified' },
+                { name: 'AI-900: Azure AI Fundamentals', field: 'Microsoft Certified' }, { name: 'DP-900: Azure Data', field: 'Microsoft Certified' },
+                { name: 'PL-900: Power Platform', field: 'Microsoft Certified' }, { name: 'SC-900: Security', field: 'Microsoft Certified' },
+                { name: 'O Level (Pursuing)', field: 'DOEACC / NIELIT' }, { name: 'CCC', field: 'Computer Concepts' }
+            ];
+            const certsContainer = document.querySelector('#education .grid');
+            certifications.forEach(cert => {
+                certsContainer.innerHTML += `
+                    <div class="glass-card rounded-2xl p-4 md:p-6">
+                        <h4 class="text-base md:text-xl font-bold text-white">${cert.name}</h4>
+                        <p class="text-sm text-gray-400">${cert.field}</p>
+                    </div>
+                `;
+            });
+        }
+        
+        init();
+    </script>
+</body>
+</html>
+
